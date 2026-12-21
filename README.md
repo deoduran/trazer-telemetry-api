@@ -168,3 +168,10 @@ python -m unittest discover -s tests -v
 ```
 
 Cobrem ingestão válida, rejeição de coordenadas/velocidade/bateria inválidas e campo faltando, os cinco tipos de alerta, marcação/desmarcação de furto/roubo e inválida (incluindo status inválido 400 e moto inexistente 404), histórico por moto, última posição e status por dispositivo, dashboard, simulador e o seed com exatamente 2 motos em furto/roubo + 1 inválida + 12 normais.
+
+## Baixar e rodar no seu computador
+
+Qualquer pessoa roda sem conta em nada, só precisa de Python 3.10+:
+baixe o ZIP (botão verde **Code** → **Download ZIP**), extraia e dê dois cliques
+em `iniciar.bat` (Windows) ou rode `./iniciar.sh` (Linux/macOS).
+Passo a passo completo em [COMO-INSTALAR.md](COMO-INSTALAR.md).
