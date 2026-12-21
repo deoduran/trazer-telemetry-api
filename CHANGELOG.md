@@ -40,3 +40,7 @@
 - Dashboard com mapa (Leaflet/OpenStreetMap), motos e alertas recentes.
 - Testes automatizados com `unittest` cobrindo ingestão, validação,
   os três tipos de alerta, histórico e simulador.
+
+## Não publicado
+
+- Demo pública clicável publicada: https://muse.ai/s/tracker-telemetry-api-demo-ft6xkxb8s9h0xf/ETDRAa47KF8WL76Y_ZLWPMWPOK7rnhcOAU4i2G2y0eo

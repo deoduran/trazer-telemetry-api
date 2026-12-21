@@ -1,5 +1,8 @@
 # Tracker Telemetry API
 
+**Demo que abre direto no celular, sem instalar nada:** https://muse.ai/s/tracker-telemetry-api-demo-ft6xkxb8s9h0xf/ETDRAa47KF8WL76Y_ZLWPMWPOK7rnhcOAU4i2G2y0eo
+
+
 API REST que recebe telemetria de rastreadores GPS instalados em motos — posição, velocidade, bateria e ignição — guarda o histórico e gera alertas automáticos de **cerca virtual**, **excesso de velocidade**, **bateria baixa**, **furto/roubo** e **circulação inválida**. Cada moto tem um status na frota (normal, em alerta de furto/roubo ou inválida para circulação). Inclui dashboard com mapa e um simulador de telemetria para demonstrar sem hardware.
 
 > **Atenção:** todos os dados do projeto são fictícios. O projeto foi inspirado no trabalho real com IoT e instalação de rastreadores GPS em frota de motos, mas não usa nenhum dado real de empresa, cliente ou veículo.
