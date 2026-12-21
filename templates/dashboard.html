@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tracker Telemetry — Dashboard</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Tracker Telemetry</h1>
+    <p>Última posição dos rastreadores e alertas recentes — dados simulados de Salvador/BA.</p>
+    <button id="simulate" type="button">Simular nova rodada de telemetria</button>
+    <span id="status" role="status"></span>
+  </header>
+
+  <main>
+    <section>
+      <div id="map" aria-label="Mapa com a posição das motos"></div>
+    </section>
+    <section class="panels">
+      <div>
+        <h2>Motos</h2>
+        <ul id="devices" class="cards"></ul>
+      </div>
+      <div>
+        <h2>Alertas recentes</h2>
+        <ul id="alerts" class="cards"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const map = L.map("map").setView([-12.9714, -38.5014], 12);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 19,
+    }).addTo(map);
+
+    let markers = [];
+    let fence = null;
+
+    const ALERT_LABEL = {
+      geofence_exit: "Fora da cerca",
+      speeding: "Excesso de velocidade",
+      low_battery: "Bateria baixa",
+      furto_roubo: "Furto/roubo",
+      circulacao_invalida: "Circulação inválida",
+    };
+
+    const STATUS_LABEL = {
+      normal: "Normal",
+      furto_roubo: "⚠ Furto/roubo",
+      invalida: "Inválida p/ circulação",
+    };
+
+    // Marcador distinto no mapa: vermelho pulsante p/ furto/roubo,
+    // cinza com X p/ inválida; moto normal usa o marcador padrão.
+    function markerIcon(status) {
+      if (status === "furto_roubo") {
+        return L.divIcon({
+          className: "marker-wrap",
+          html: '<div class="marker marker-furto">!</div>',
+          iconSize: [28, 28], iconAnchor: [14, 14],
+        });
+      }
+      if (status === "invalida") {
+        return L.divIcon({
+          className: "marker-wrap",
+          html: '<div class="marker marker-invalida">×</div>',
+          iconSize: [28, 28], iconAnchor: [14, 14],
+        });
+      }
+      return undefined;
+    }
+
+    function esc(text) {
+      const div = document.createElement("div");
+      div.textContent = text ?? "";
+      return div.innerHTML;
+    }
+
+    async function refresh() {
+      const [config, devices, alerts] = await Promise.all([
+        fetch("/api/config").then((r) => r.json()),
+        fetch("/api/devices").then((r) => r.json()),
+        fetch("/api/alerts?limit=15").then((r) => r.json()),
+      ]);
+
+      if (fence) fence.remove();
+      fence = L.circle(
+        [config.geofence.latitude, config.geofence.longitude],
+        { radius: config.geofence.radius_m, color: "#c0392b", fillOpacity: 0.05 }
+      ).addTo(map).bindPopup("Cerca virtual");
+
+      markers.forEach((m) => m.remove());
+      markers = devices.devices.map((d) => {
+        const icon = markerIcon(d.status);
+        return L.marker([d.latitude, d.longitude], icon ? { icon } : {})
+          .addTo(map)
+          .bindPopup(
+            `<strong>${esc(d.plate || d.device_id)}</strong><br>` +
+            `Status: ${esc(STATUS_LABEL[d.status] || d.status)}<br>` +
+            `Rastreador: ${esc(d.device_id)}<br>` +
+            `${d.speed_kmh} km/h · bateria ${d.battery_pct}% · ` +
+            `ignição ${d.ignition ? "ligada" : "desligada"}`
+          );
+      });
+
+      document.getElementById("devices").innerHTML = devices.devices.map((d) => `
+        <li class="device-${esc(d.status)}">
+          <strong>${esc(d.plate || d.device_id)}
+            <span class="badge badge-${esc(d.status)}">${esc(STATUS_LABEL[d.status] || d.status)}</span>
+          </strong>
+          <span>${esc(d.device_id)}</span>
+          <span>${d.speed_kmh} km/h · bateria ${d.battery_pct}% ·
+                ignição ${d.ignition ? "ligada" : "desligada"}</span>
+          <span class="muted">${new Date(d.timestamp).toLocaleString("pt-BR")}</span>
+        </li>`).join("") || "<li>Nenhuma telemetria ainda.</li>";
+
+      document.getElementById("alerts").innerHTML = alerts.alerts.map((a) => `
+        <li class="alert-${esc(a.type)}">
+          <strong>${esc(ALERT_LABEL[a.type] || a.type)}</strong>
+          <span>${esc(a.message)}</span>
+          <span class="muted">${new Date(a.created_at).toLocaleString("pt-BR")}</span>
+        </li>`).join("") || "<li>Nenhum alerta.</li>";
+    }
+
+    document.getElementById("simulate").addEventListener("click", async () => {
+      const status = document.getElementById("status");
+      status.textContent = "Simulando…";
+      const resp = await fetch("/api/simulate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rounds: 6 }),
+      });
+      const data = await resp.json();
+      status.textContent = resp.ok
+        ? `${data.inserted} pontos inseridos, ${data.alerts_created} alertas gerados.`
+        : "Erro ao simular.";
+      await refresh();
+    });
+
+    refresh();
+    setInterval(refresh, 5000);
+  </script>
+</body>
+</html>

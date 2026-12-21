@@ -1,0 +1,108 @@
+:root {
+  --bg: #14171c;
+  --panel: #1e232b;
+  --text: #e8eaed;
+  --muted: #9aa3ad;
+  --accent: #e74c3c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  padding: 1rem 1.25rem;
+  border-bottom: 3px solid var(--accent);
+}
+
+header h1 { margin: 0 0 0.25rem; font-size: 1.4rem; }
+header p { margin: 0 0 0.75rem; color: var(--muted); }
+
+button {
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.55rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover { filter: brightness(1.1); }
+
+#status { margin-left: 0.75rem; color: var(--muted); }
+
+main { padding: 1rem 1.25rem; }
+
+#map {
+  height: 55vh;
+  min-height: 320px;
+  border-radius: 8px;
+  z-index: 0;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+
+.cards li {
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 0.65rem 0.8rem;
+  display: grid;
+  gap: 0.15rem;
+  border-left: 4px solid #555;
+}
+
+.cards li.alert-geofence_exit { border-left-color: #e74c3c; }
+.cards li.alert-speeding { border-left-color: #f39c12; }
+.cards li.alert-low_battery { border-left-color: #f1c40f; }
+.cards li.alert-furto_roubo { border-left-color: #ff2d2d; background: #3a1d22; }
+.cards li.alert-circulacao_invalida { border-left-color: #9b59b6; }
+
+/* Status da moto na lista */
+.cards li.device-furto_roubo { border-left-color: #ff2d2d; background: #3a1d22; }
+.cards li.device-invalida { border-left-color: #9b59b6; opacity: 0.85; }
+
+.badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  vertical-align: middle;
+  background: #2e7d32;
+  color: #fff;
+}
+.badge-furto_roubo { background: #d50000; }
+.badge-invalida { background: #6a1b9a; }
+
+/* Marcadores de status no mapa */
+.marker-wrap { background: transparent; border: 0; }
+.marker {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-weight: 800; font-size: 1rem; color: #fff;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+}
+.marker-furto { background: #d50000; animation: pulse 1.2s infinite; }
+.marker-invalida { background: #616161; }
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(213, 0, 0, 0.55); }
+  100% { box-shadow: 0 0 0 14px rgba(213, 0, 0, 0); }
+}
+
+.muted { color: var(--muted); font-size: 0.85rem; }
